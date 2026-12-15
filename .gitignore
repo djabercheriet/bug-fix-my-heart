@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.build/
+.DS_Store
+assets/photos/*
+!assets/photos/placeholder-*.png
+assets/music/*
+!assets/music/.gitkeep

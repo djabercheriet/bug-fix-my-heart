@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#07080d" />
+  <title>System Update</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+  <!-- Glitch Overlay -->
+  <div id="glitch-overlay" class="glitch-overlay" aria-hidden="true">
+    <div class="glitch-bars"></div>
+    <div class="glitch-stage">
+      <div id="glitch-text" class="glitch-text" data-text=""></div>
+      <div id="glitch-sub" class="glitch-sub"></div>
+    </div>
+  </div>
+
+  <main class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="status-pill">
+        <span id="status-dot" class="status-dot"></span>
+        <span id="top-device-label"></span>
+      </div>
+      <div class="top-right-cluster">
+        <span id="top-build-tag" class="build-tag"></span>
+        <button id="btn-music-toggle" class="music-toggle" type="button" aria-pressed="false"></button>
+      </div>
+    </header>
+
+    <!-- Patch Progress HUD -->
+    <section id="patch-hud" class="patch-hud">
+      <div class="patch-hud-row">
+        <span id="hud-level-label"></span>
+        <span id="hud-pct-label" class="patch-hud-pct"></span>
+      </div>
+      <div class="hud-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hud-progress-bar">
+        <div id="hud-progress-fill" class="hud-progress-fill"></div>
+      </div>
+      <div class="patch-hud-steps">
+        <div id="hud-step-1" class="patch-step-chip"></div>
+        <div id="hud-step-2" class="patch-step-chip"></div>
+        <div id="hud-step-3" class="patch-step-chip"></div>
+      </div>
+    </section>
+
+    <div class="stage">
+      <!-- Screen 1: Fake Update & 99% Stall -->
+      <section id="screen-update" class="screen" aria-labelledby="update-heading">
+        <div class="update-center">
+          <div id="lang-switcher" class="lang-switcher" role="group"></div>
+          <div class="card">
+            <div id="os-emblem" class="os-emblem" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-3.2-6.85" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+            </div>
+            <p id="update-eyebrow" class="eyebrow"></p>
+            <h1 id="update-heading"></h1>
+            <p id="update-subtitle" style="margin-top: 8px;"></p>
+
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span id="progress-status" class="progress-label"></span>
+                <span id="progress-pct" class="progress-pct">0%</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+                <div id="progress-fill" class="progress-fill"></div>
+              </div>
+            </div>
+
+            <div id="terminal-log" class="terminal-log" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: 3 Bugs Found -->
+      <section id="screen-bugs" class="screen" aria-labelledby="bugs-heading">
+        <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+          <div class="bug-hero">
+            <div class="bug-badge-num">3</div>
+            <div>
+              <p id="bugs-eyebrow" class="eyebrow danger"></p>
+              <h1 id="bugs-heading"></h1>
+            </div>
+          </div>
+          <p id="bugs-intro"></p>
+
+          <div class="bug-list">
+            <div class="bug-item">
+              <span id="bug-01-code" class="bug-code"></span>
+              <div>
+                <h3 id="bug-01-title"></h3>
+                <p id="bug-01-desc"></p>
+              </div>
+            </div>
+            <div class="bug-item">
+              <span id="bug-02-code" class="bug-code"></span>
+              <div>
+                <h3 id="bug-02-title"></h3>
+                <p id="bug-02-desc"></p>
+              </div>
+            </div>
+            <div class="bug-item">
+              <span id="bug-03-code" class="bug-code"></span>
+              <div>
+                <h3 id="bug-03-title"></h3>
+                <p id="bug-03-desc"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="spacer-top">
+            <button id="btn-start-patching" class="btn btn-danger" type="button"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interstitial: Bug Fixed -->
+      <section id="screen-bug-fixed" class="screen" aria-live="polite">
+        <div class="bug-fixed-banner">
+          <div class="bug-fixed-icon">&#10003;</div>
+          <div id="bug-fixed-title" class="bug-fixed-title"></div>
+          <p id="bug-fixed-sub" class="bug-fixed-sub"></p>
+          <button id="btn-bug-fixed-continue" class="btn btn-primary" type="button"></button>
+        </div>
+      </section>
+
+      <!-- Level 1: Memory Quiz -->
+      <section id="screen-level-1" class="screen" aria-labelledby="l1-heading">
+        <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+          <p id="l1-eyebrow" class="eyebrow"></p>
+          <div id="quiz-counter" class="quiz-counter"></div>
+          <h2 id="l1-heading" class="quiz-question"></h2>
+
+          <div id="quiz-options" class="quiz-options"></div>
+          <div id="quiz-feedback" class="feedback-banner" aria-live="polite"></div>
+
+          <div class="spacer-top">
+            <button id="btn-l1-next" class="btn btn-primary" type="button" style="display: none;"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level 2: Catch Hearts -->
+      <section id="screen-level-2" class="screen" aria-labelledby="l2-heading">
+        <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+          <p id="l2-eyebrow" class="eyebrow pink"></p>
+          <h2 id="l2-heading"></h2>
+
+          <div class="heart-hud">
+            <div class="heart-counter-pill">
+              <span aria-hidden="true">&#10084;&#65039;</span>
+              <span id="heart-count-label"></span>
+            </div>
+            <div id="heart-milestone-dots" class="heart-milestone-dots"></div>
+          </div>
+
+          <div id="reason-banner" class="reason-banner" aria-live="polite">
+            <span id="reason-tag" class="reason-tag"></span>
+            <div id="reason-text" class="reason-text"></div>
+          </div>
+
+          <div class="game-canvas-wrap">
+            <canvas id="heart-canvas"></canvas>
+            <div id="game-touch-hint" class="game-touch-hint"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level 3: Password Lock -->
+      <section id="screen-level-3" class="screen" aria-labelledby="l3-heading">
+        <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+          <p id="l3-eyebrow" class="eyebrow"></p>
+          <h2 id="l3-heading"></h2>
+          <p id="pass-prompt" style="margin-top: 10px;"></p>
+
+          <form id="pass-form" class="input-group" novalidate>
+            <div class="input-wrap">
+              <input
+                id="pass-input"
+                class="pass-input"
+                type="password"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+              />
+              <button id="btn-toggle-pass" class="toggle-vis" type="button"></button>
+            </div>
+
+            <div id="tries-meta" class="tries-meta"></div>
+
+            <div id="pass-hint-box" class="feedback-banner hint" aria-live="polite"></div>
+            <div id="pass-feedback" class="feedback-banner" aria-live="polite"></div>
+
+            <div class="spacer-top">
+              <button id="btn-pass-submit" class="btn btn-primary" type="submit"></button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Screen 6: Finale -->
+      <section id="screen-finale" class="screen" aria-labelledby="finale-heading">
+        <div class="finale-stack">
+          <div class="card">
+            <div id="finale-version-banner" class="version-banner"></div>
+            <h1 id="finale-heading" class="finale-title"></h1>
+            <p id="finale-subheadline"></p>
+
+            <div class="progress-wrap" style="margin-top: 14px;">
+              <div class="progress-meta">
+                <span id="finale-status-label" class="progress-label"></span>
+                <span id="finale-pct" class="progress-pct done">100%</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                <div id="finale-progress-fill" class="progress-fill done" style="width: 99%;"></div>
+              </div>
+            </div>
+
+            <ul id="changelog-list" class="changelog-list"></ul>
+          </div>
+
+          <!-- Photo Slideshow -->
+          <div class="card">
+            <div class="slideshow-header">
+              <div>
+                <p id="memories-eyebrow" class="eyebrow" style="margin-bottom: 4px;"></p>
+                <h2 id="memories-heading"></h2>
+              </div>
+              <span id="slideshow-count" class="slideshow-count"></span>
+            </div>
+
+            <div id="slideshow-viewport" class="slideshow-viewport">
+              <div id="slideshow-track" class="slideshow-track"></div>
+            </div>
+
+            <div class="slideshow-controls">
+              <button id="btn-slide-prev" class="slide-nav-btn" type="button"></button>
+              <div id="slide-dots" class="slide-dots" role="tablist"></div>
+              <button id="btn-slide-next" class="slide-nav-btn" type="button"></button>
+            </div>
+          </div>
+
+          <!-- Typewriter Letter -->
+          <div id="letter-card" class="card letter-card">
+            <div class="letter-header">
+              <div>
+                <p id="letter-eyebrow" class="eyebrow gold"></p>
+                <h2 id="letter-title"></h2>
+              </div>
+              <button id="btn-skip-typewriter" class="skip-type-btn" type="button"></button>
+            </div>
+            <div id="letter-body" class="letter-body" aria-live="polite"></div>
+          </div>
+
+          <button id="btn-replay" class="btn btn-ghost" type="button"></button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
